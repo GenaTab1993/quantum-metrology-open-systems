@@ -593,11 +593,11 @@ The current implementation has several limitations.
 
 Possible future extensions:
 
-1. Additional noise channels, including dephasing and depolarizing noise.
+1. ~~Additional noise channels, including dephasing and depolarizing noise.~~ *(Local and collective dephasing channels implemented in Section 14; depolarizing noise remains open).*
 2. Larger quantum systems.
 3. Additional entangled and separable probe states.
 4. Alternative parameter-encoding generators.
-5. Independent comparison with established quantum-information libraries.
+5. ~~Independent comparison with established quantum-information libraries.~~ *(Benchmarked against Qiskit Aer and IBM's calibrated `FakeBrisbane` backend in Section 14).*
 6. More extensive numerical stability and convergence testing.
 7. Sensitivity-aware optimization experiments on classical computational workloads.
 8. Benchmarking on actual CPU, GPU, FPGA, or other accelerator architectures.

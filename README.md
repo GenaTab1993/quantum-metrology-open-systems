@@ -640,11 +640,42 @@ The mathematical appendix separates a set-theoretic fact, the equal cardinality 
 The engineering ideas in Section 10 are untested. The next step would be to compare a baseline and a sensitivity-aware implementation on measurable metrics.
 
 ***
+---
 
+## 14. Experimental Hardware-Driven Extension: Benchtop Thermal Drift & Correlated Dephasing
+
+To bridge numerical open-system theory with physical laboratory conditions, the engine was extended with two experimental modules driven by real benchtop telemetry (`BME280` I2C sensor drift rate of $-0.0605\text{ }^\circ\text{C/min}$):
+
+### 14.1 Calibrated 127-Qubit Backend Phase-Drift Benchmark (`thermal_bell_metrology.py`)
+
+* Translates physical laboratory temperature drift into fiber-optic thermal phase accumulation $\phi(T)$ acting on a two-qubit entangled Bell state.
+* Benchmarks analytical theory and noiseless statevector evolution against IBM's calibrated 127-qubit hardware noise model (`FakeBrisbane`, incorporating realistic $T_1/T_2$ relaxation and gate/readout errors).
+
+![qpu_thermal_drift_benchmark.png](qpu_thermal_drift_benchmark.png)
+
+*Figure 2. Two-qubit parity visibility $`\langle XX \rangle`$ decay and phase rotation under real benchtop `BME280` thermal ramp.*
+
+### 14.2 Local vs. Collective Dephasing & Decoherence-Free Subspaces (`correlated_vs_local_qfi.py`)
+
+* Extends the noise analysis beyond independent amplitude damping (Section 4) to compare **independent local dephasing** against **common-mode collective thermal dephasing** in optical fibers.
+* Pinpoints the exact quantum-to-classical crossover time ($t = 0.75\text{ min}$) where local thermal dephasing degrades entangled QFI below the Standard Quantum Limit ($F_Q = 2$), and demonstrates phase-drift immunity using the antisymmetric singlet state $|\Psi^-\rangle$ (Decoherence-Free Subspace).
+
+![correlated_vs_local_qfi.png](correlated_vs_local_qfi.png)
+
+*Figure 3. Quantum Fisher Information (top) and off-diagonal coherence survival (bottom) comparing local dephasing, super-decoherence, and Decoherence-Free Subspace encoding.*
+
+### Running the Experimental Modules
+
+```bash
+python -m pip install qiskit qiskit-aer qiskit-ibm-runtime numpy matplotlib
+python thermal_bell_metrology.py
+python correlated_vs_local_qfi.py
+```
 ## Additional Documentation
 
 - [CODE_WALKTHROUGH.md](CODE_WALKTHROUGH.md): a step-by-step explanation of the simulation and how the code is organized.
 - [WORKED_EXAMPLE.md](WORKED_EXAMPLE.md): a hand-calculated single-qubit example that follows the code line by line.
+- [bme280-telemetry-validator](https://github.com/GenaTab1993/bme280-telemetry-validator): Embedded Linux (`Raspberry Pi 3B+`) I2C driver and Allan deviation telemetry pipeline that recorded the physical benchtop temperature drift data used in Section 14.
 
 ***
 

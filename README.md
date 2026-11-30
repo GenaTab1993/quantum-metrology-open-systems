@@ -664,12 +664,22 @@ To bridge numerical open-system theory with physical laboratory conditions, the 
 
 *Figure 3. Quantum Fisher Information (top) and off-diagonal coherence survival (bottom) comparing local dephasing, super-decoherence, and Decoherence-Free Subspace encoding.*
 
+### 14.3 Real-Time Neural Phase Compensation (`neural_phase_compensator.py`)
+
+* Trains a `PyTorch` feed-forward neural network (`ThermalPhaseCompensatorNet`) on noisy rolling windows of `BME280` temperature telemetry to predict upcoming fiber-optic phase drift and apply active counter-phase stabilization.
+* Prevents interferometric Bell-state visibility collapse under thermal drift, locking parity visibility $\langle XX \rangle$ near the calibrated hardware baseline ($\approx 0.94$) across the entire measurement window.
+
+![neural_phase_stabilization.png](neural_phase_stabilization.png)
+
+*Figure 4. Active phase-drift tracking (top) and Bell-state visibility stabilization (bottom) comparing uncompensated thermal collapse against real-time PyTorch feed-forward compensation.*
+
 ### Running the Experimental Modules
 
 ```bash
-python -m pip install qiskit qiskit-aer qiskit-ibm-runtime numpy matplotlib
+python -m pip install qiskit qiskit-aer qiskit-ibm-runtime numpy matplotlib torch
 python thermal_bell_metrology.py
 python correlated_vs_local_qfi.py
+python neural_phase_compensator.py
 ```
 ## Additional Documentation
 

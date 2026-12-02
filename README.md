@@ -715,10 +715,23 @@ Based on these inputs, the advisor computes expected QFI across four regimes—*
 
 *Figure 7. Engineering architecture decision map across environmental noise correlation $`\eta`$ and thermal drift rate $`|dT/dt|`$, delineating Classical SQL, Active Hybrid Control, and Passive DFS regimes.*
 
-### Running the Experimental Modules
+### Running the Engine & Experimental Modules
+
+Install all core, quantum, and neural-control dependencies via `requirements.txt`:
 
 ```bash
-python -m pip install qiskit qiskit-aer qiskit-ibm-runtime numpy matplotlib torch
+python -m pip install -r requirements.txt
+```
+
+Launch the interactive **Command Center (`main.py`)** to run any simulation, benchmark, digital twin, or architecture advisor module from a unified menu:
+
+```bash
+python main.py
+```
+
+Alternatively, individual modules can be executed directly:
+
+```bash
 python thermal_bell_metrology.py
 python correlated_vs_local_qfi.py
 python neural_phase_compensator.py

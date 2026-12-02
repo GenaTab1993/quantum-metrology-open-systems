@@ -642,14 +642,16 @@ The engineering ideas in Section 10 are untested. The next step would be to comp
 ***
 ---
 
-## 14. Experimental Hardware-Driven Extension: Benchtop Thermal Drift & Correlated Dephasing
+---
 
-To bridge numerical open-system theory with physical laboratory conditions, the engine was extended with two experimental modules driven by real benchtop telemetry (`BME280` I2C sensor drift rate of $-0.0605\text{ }^\circ\text{C/min}$):
+## 14. Experimental Hardware-Driven Extension: Benchtop Thermal Drift, Digital Twin & Neural Stabilization
+
+To bridge numerical open-system theory with physical laboratory conditions, the engine was extended with experimental simulation and closed-loop control modules driven by real benchtop telemetry (`BME280` I2C sensor drift rate of $`-0.0605\text{ }^\circ\text{C/min}`$):
 
 ### 14.1 Calibrated 127-Qubit Backend Phase-Drift Benchmark (`thermal_bell_metrology.py`)
 
-* Translates physical laboratory temperature drift into fiber-optic thermal phase accumulation $\phi(T)$ acting on a two-qubit entangled Bell state.
-* Benchmarks analytical theory and noiseless statevector evolution against IBM's calibrated 127-qubit hardware noise model (`FakeBrisbane`, incorporating realistic $T_1/T_2$ relaxation and gate/readout errors).
+* Translates physical laboratory temperature drift into fiber-optic thermal phase accumulation $`\phi(T)`$ acting on a two-qubit entangled Bell state.
+* Benchmarks analytical theory and noiseless statevector evolution against IBM's calibrated 127-qubit hardware noise model (`FakeBrisbane`, incorporating realistic $`T_1/T_2`$ relaxation and gate/readout errors).
 
 ![qpu_thermal_drift_benchmark.png](qpu_thermal_drift_benchmark.png)
 
@@ -658,7 +660,7 @@ To bridge numerical open-system theory with physical laboratory conditions, the 
 ### 14.2 Local vs. Collective Dephasing & Decoherence-Free Subspaces (`correlated_vs_local_qfi.py`)
 
 * Extends the noise analysis beyond independent amplitude damping (Section 4) to compare **independent local dephasing** against **common-mode collective thermal dephasing** in optical fibers.
-* Pinpoints the exact quantum-to-classical crossover time ($t = 0.75\text{ min}$) where local thermal dephasing degrades entangled QFI below the Standard Quantum Limit ($F_Q = 2$), and demonstrates phase-drift immunity using the antisymmetric singlet state $|\Psi^-\rangle$ (Decoherence-Free Subspace).
+* Pinpoints the exact quantum-to-classical crossover time ($`t = 0.75\text{ min}`$) where local thermal dephasing degrades entangled QFI below the Standard Quantum Limit ($`F_Q = 2`$), and demonstrates phase-drift immunity using the antisymmetric singlet state $`|\Psi^-\rangle`$ (Decoherence-Free Subspace).
 
 ![correlated_vs_local_qfi.png](correlated_vs_local_qfi.png)
 
@@ -667,11 +669,51 @@ To bridge numerical open-system theory with physical laboratory conditions, the 
 ### 14.3 Real-Time Neural Phase Compensation (`neural_phase_compensator.py`)
 
 * Trains a `PyTorch` feed-forward neural network (`ThermalPhaseCompensatorNet`) on noisy rolling windows of `BME280` temperature telemetry to predict upcoming fiber-optic phase drift and apply active counter-phase stabilization.
-* Prevents interferometric Bell-state visibility collapse under thermal drift, locking parity visibility $\langle XX \rangle$ near the calibrated hardware baseline ($\approx 0.94$) across the entire measurement window.
+* Prevents interferometric Bell-state visibility collapse under thermal drift, locking parity visibility $`\langle XX \rangle`$ near the calibrated hardware baseline ($`\approx 0.94`$) across the entire measurement window.
 
 ![neural_phase_stabilization.png](neural_phase_stabilization.png)
 
 *Figure 4. Active phase-drift tracking (top) and Bell-state visibility stabilization (bottom) comparing uncompensated thermal collapse against real-time PyTorch feed-forward compensation.*
+
+### 14.4 Closed-Loop Optical Bench Digital Twin (`virtual_optical_bench_twin.py`)
+
+* Implements a real-time physical digital twin of a 650 nm Michelson optical interferometer coupled to a thermally drifting fiber coil and a piezoelectric mirror actuator.
+* Solves three real-world control challenges encountered during continuous thermal ramps:
+  1. **Scale-Invariant Differential Prediction (`DifferentialThermalNet`):** Trains on rolling relative temperature increments ($`\Delta T_k = T_k - T_{k-1}`$) rather than absolute temperatures, eliminating `Tanh` saturation and enabling unbounded out-of-distribution generalization across any ambient temperature.
+  2. **Synchronous Lock-In Demodulation:** Applies small alternating phase dithering ($`\pm \delta`$) to compute the directional error signal $`I(+\delta) - I(-\delta)`$, resolving cosine-peak sign ambiguity and eliminating cumulative long-term drift.
+  3. **Modulo-$`2\pi`$ Piezo Flyback Reset:** Wraps the accumulated compensation phase via $`\phi_{\text{wrapped}} = \hat{\phi} \bmod 2\pi`$, preventing actuator voltage saturation ($`3.3\text{ V}`$) across indefinite thermal ramps.
+
+![hybrid_optical_bench_lock.png](hybrid_optical_bench_lock.png)
+
+*Figure 5. Real-time digital twin simulation showing open-loop thermal drift ($`t < 5\text{ s}`$) followed by continuous hybrid PyTorch + Lock-In phase locking ($`I_{\text{norm}} \approx 0.96`$) across multiple modulo-$`2\pi`$ piezo flyback resets.*
+
+### 14.5 Schrödinger vs. Heisenberg Computational Profiler (`picture_performance_profiler.py`)
+
+* Benchmarks execution runtime and numerical equivalence between Schrödinger state evolution $`\mathcal{E}(\rho)`$ and Heisenberg Kraus-adjoint observable evolution $`\mathcal{E}^\dagger(O)`$ on a 5-qubit open system ($`\dim = 32 \times 32`$).
+* Demonstrates that while physical expectations agree to machine precision ($`< 10^{-15}`$), picture selection dictates computational efficiency: Schrödinger evolution wins when evaluating many observables on a single state, whereas Heisenberg adjoint evolution accelerates multi-state input optimization by more than an order of magnitude.
+
+![schrodinger_vs_heisenberg_benchmark.png](schrodinger_vs_heisenberg_benchmark.png)
+
+*Figure 6. Runtime comparison and automated representation recommendation across single-state/multi-observable and multi-state/single-observable workloads.*
+
+---
+
+## 15. Interactive Engineering Architecture Advisor (`interactive_architecture_advisor.py`)
+
+To translate open-system metrology into a practical engineering design tool, this module evaluates six critical hardware and environmental parameters of a proposed optical or quantum link:
+
+1. **Fiber / Interaction Length** $`L`$ (km)
+2. **Thermal Drift Rate** $`|dT/dt|`$ ($`^\circ\text{C/min}`$)
+3. **Environmental Noise Correlation** $`\eta \in [0, 1]`$ (independent local vs. common-mode noise)
+4. **Hardware Baseline Visibility** $`V \in [0, 1]`$
+5. **Control Loop Sample Rate** $`f_s`$ (Hz)
+6. **Required Integration Window** $`t_{\text{int}}`$ (min)
+
+Based on these inputs, the advisor computes expected QFI across four regimes—**Classical Multi-Shot SQL** ($`F_Q = N`$), **Unprotected Entanglement**, **Passive Symmetry Encoding (`DFS` Singlet)**, and **Active Hybrid Control (`PyTorch` Feed-Forward + `Lock-In` $`2\pi`$)**—outputs a justified architectural recommendation, and plots the system's operating point on a 2D engineering phase diagram.
+
+![architecture_decision_map.png](architecture_decision_map.png)
+
+*Figure 7. Engineering architecture decision map across environmental noise correlation $`\eta`$ and thermal drift rate $`|dT/dt|`$, delineating Classical SQL, Active Hybrid Control, and Passive DFS regimes.*
 
 ### Running the Experimental Modules
 
@@ -680,12 +722,16 @@ python -m pip install qiskit qiskit-aer qiskit-ibm-runtime numpy matplotlib torc
 python thermal_bell_metrology.py
 python correlated_vs_local_qfi.py
 python neural_phase_compensator.py
+python virtual_optical_bench_twin.py
+python picture_performance_profiler.py
+python interactive_architecture_advisor.py
 ```
+
 ## Additional Documentation
 
 - [CODE_WALKTHROUGH.md](CODE_WALKTHROUGH.md): a step-by-step explanation of the simulation and how the code is organized.
 - [WORKED_EXAMPLE.md](WORKED_EXAMPLE.md): a hand-calculated single-qubit example that follows the code line by line.
-- [bme280-telemetry-validator](https://github.com/GenaTab1993/bme280-telemetry-validator): Embedded Linux (`Raspberry Pi 3B+`) I2C driver and Allan deviation telemetry pipeline that recorded the physical benchtop temperature drift data used in Section 14.
+- [bme280-telemetry-validator](https://github.com): Embedded Linux (`Raspberry Pi 3B+`) I2C driver and Allan deviation telemetry pipeline that recorded the physical benchtop temperature drift data used in Section 14.
 
 ***
 

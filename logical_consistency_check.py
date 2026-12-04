@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Genady Tabachnik
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Repository: https://github.com/GenaTab1993/quantum-metrology-open-systems
 
 #!/usr/bin/env python3

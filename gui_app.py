@@ -165,41 +165,116 @@ class QuantumMetrologyStudioApp(tk.Tk):
         self.canvas.get_tk_widget().pack(fill="both", expand=True, padx=8, pady=8)
 
     def launch_external_module(self, script_name: str, title: str):
-        base_dir = os.path.dirname(os.path.abspath(__file__))
-        candidates = (
-            os.path.join(base_dir, script_name),
-            os.path.join(base_dir, "src", script_name),
-            os.path.join(base_dir, "verification", script_name),
-        )
-        target = next((p for p in candidates if os.path.exists(p)), None)
+        import runpy, contextlib, time, warnings
+        import matplotlib.animation as mpl_anim
+
+        base_dirs = [os.path.dirname(os.path.abspath(__file__))]
+        if getattr(sys, "frozen", False):
+            base_dirs.insert(0, sys._MEIPASS)
+            base_dirs.insert(0, os.path.dirname(sys.executable))
+
+        target = None
+        for d in base_dirs:
+            for sub in ("", "src", "verification"):
+                cand = os.path.join(d, sub, script_name) if sub else os.path.join(d, script_name)
+                if os.path.exists(cand):
+                    target = cand
+                    break
+            if target:
+                break
+
         if not target:
-            messagebox.showerror("Module Not Found", f"Could not find '{script_name}' in:\n{base_dir}")
+            messagebox.showerror("Module Not Found", f"Could not find '{script_name}'.")
             return
 
         self.status_var.set(f"Status: Running {title}... (Please wait)")
         self.report_box.delete("1.0", "end")
         self.report_box.insert("1.0", f"RUNNING MODULE:\n>> {title}\nFile: {script_name}\n" + "-" * 36 + "\nExecuting simulation...\n")
 
+        class LiveStream:
+            def __init__(self, app_ref):
+                self.app = app_ref
+            def write(self, msg):
+                if msg and "UserWarning" not in msg and "Matplotlib GUI" not in msg and "Animation was deleted" not in msg:
+                    self.app.after(0, lambda m=msg: (self.app.report_box.insert("end", m), self.app.report_box.see("end")))
+            def flush(self):
+                pass
+
         def worker():
-            # Wrapper injects plt.show() at the end so saved figures always pop up visually!
-            runner_code = (
-                "import runpy, matplotlib.pyplot as plt; "
-                f"runpy.run_path(r'{target}', run_name='__main__'); "
-                "plt.show() if plt.get_fignums() else None"
-            )
-            res = subprocess.run(
-                [sys.executable, "-c", runner_code],
-                cwd=base_dir,
-                capture_output=True,
-                text=True,
-            )
-            output_text = (res.stdout or "") + ("\n[STDERR]\n" + res.stderr if res.stderr else "")
-            if not output_text.strip():
-                output_text = "Execution completed."
+            start_ts = time.time()
+            orig_show = plt.show
+            orig_anim_cls = mpl_anim.FuncAnimation
+            captured_anims = []
+
+            def hooked_anim(*args, **kwargs):
+                obj = orig_anim_cls(*args, **kwargs)
+                captured_anims.append(obj)
+                return obj
+
+            plt.show = lambda *args, **kwargs: None
+            mpl_anim.FuncAnimation = hooked_anim
+            err_msg = ""
+
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    stream = LiveStream(self)
+                    with contextlib.redirect_stdout(stream), contextlib.redirect_stderr(stream):
+                        runpy.run_path(target, run_name="__main__")
+            except Exception as exc:
+                err_msg = f"\n[ERROR] {exc}\n"
+            finally:
+                plt.show = orig_show
+                mpl_anim.FuncAnimation = orig_anim_cls
+
+            newest_png = None
+            for fname in os.listdir("."):
+                if fname.lower().endswith(".png") and os.path.getmtime(fname) >= start_ts - 1.0:
+                    newest_png = os.path.abspath(fname)
 
             def finish_ui():
-                self.report_box.insert("end", "\n" + output_text)
+                if err_msg:
+                    self.report_box.insert("end", err_msg)
+                self.report_box.insert("end", "\n[DONE] Simulation completed.\n")
+                self.report_box.see("end")
                 self.status_var.set(f"Status: Finished {title}")
+
+                if captured_anims:
+                    anim_obj = captured_anims[-1]
+                    win = tk.Toplevel(self)
+                    win.title(f"Live Simulation: {title}")
+                    win.geometry("1080x700")
+                    win.configure(bg="#12161f")
+                    fig_anim = anim_obj._fig
+                    canvas_anim = FigureCanvasTkAgg(fig_anim, master=win)
+                    canvas_anim.get_tk_widget().pack(fill="both", expand=True)
+
+                    def on_save_key(event):
+                        if getattr(event, "char", "").lower() == "s":
+                            fig_anim.savefig("hybrid_optical_bench_lock.png", dpi=140)
+                            self.report_box.insert("end", "\nSaved live snapshot to: hybrid_optical_bench_lock.png\n")
+                            self.report_box.see("end")
+
+                    win.bind("<Key>", on_save_key)
+                    win.focus_force()
+
+                    frame_counter = {"i": 0}
+                    def step_animation():
+                        if not win.winfo_exists():
+                            return
+                        try:
+                            anim_obj._func(frame_counter["i"])
+                            frame_counter["i"] += 1
+                            canvas_anim.draw_idle()
+                        except Exception:
+                            return
+                        win.update_idletasks()
+                        win.after(140, step_animation)
+
+                    step_animation()
+
+                elif newest_png and os.path.exists(newest_png):
+                    os.startfile(newest_png)
 
             self.after(0, finish_ui)
 

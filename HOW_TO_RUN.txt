@@ -1,0 +1,38 @@
+﻿========================================================================
+  QUANTUM METROLOGY & OPTICAL CONTROL STUDIO v1.0 — QUICK START GUIDE
+========================================================================
+
+1. HOW TO LAUNCH (PORTABLE / NO INSTALLATION NEEDED):
+   - Double-click on "QuantumMetrologyStudio.exe".
+   - Wait 3-5 seconds for the graphical interface to load.
+   - Note: Keep "QuantumMetrologyStudio.exe" inside this folder alongside
+     its supporting files and "_internal" directory.
+
+   (If running from Python source code instead of the .exe):
+   - Open terminal/PowerShell in this folder and run:
+       pip install -r requirements.txt
+       python gui_app.py
+
+2. HOW TO USE THE SOFTWARE:
+   - Engineering Architecture Advisor (Center Panel):
+     1. Enter your optical link parameters (Fiber length, Thermal drift
+        rate, Noise correlation, Visibility, Sample rate, Window).
+     2. Click "EVALUATE ARCHITECTURE & UPDATE PLOT".
+     3. View the optimal stabilization recommendation (SQL, Passive DFS,
+        or Active Hybrid PyTorch + Lock-In) and the 2D phase map.
+
+   - Simulation Modules (Left Sidebar):
+     - Click any button on the left to launch standalone simulations,
+       including the 127-qubit calibrated backend benchmark, neural phase
+       compensator, live Michelson interferometer digital twin, and
+       Schrodinger-Heisenberg profiler.
+
+3. TROUBLESHOOTING:
+   - If Windows SmartScreen displays a prompt on first launch, click
+     "More info" -> "Run anyway".
+
+========================================================================
+Developer  : Genady Tabachnik
+GitHub     : https://github.com/GenaTab1993
+Repository : https://github.com/GenaTab1993/quantum-metrology-open-systems
+========================================================================

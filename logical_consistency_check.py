@@ -1,3 +1,7 @@
+# Copyright (c) 2026 Genady Tabachnik
+# SPDX-License-Identifier: MIT
+# Repository: https://github.com/GenaTab1993/quantum-metrology-open-systems
+
 #!/usr/bin/env python3
 """
 Logical consistency check for the Quantum Metrology Engine

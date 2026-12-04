@@ -1,4 +1,8 @@
-﻿import time
+# Copyright (c) 2026 Genady Tabachnik
+# SPDX-License-Identifier: MIT
+# Repository: https://github.com/GenaTab1993/quantum-metrology-open-systems
+
+import time
 import numpy as np
 import matplotlib.pyplot as plt
 

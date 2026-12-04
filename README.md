@@ -1,6 +1,8 @@
 # Quantum Metrology Engine
 
-> **Desktop Application (`v1.0.0`):** Download the standalone portable Windows executable (`QuantumMetrologyStudio.zip`, no Python required) from the [**Latest Release**](https://github.com/GenaTab1993/quantum-metrology-open-systems/releases/tag/v1.0.0).
+[![DOI](https://zenodo.org/badge/github/1440027085.svg)](https://doi.org/10.5281/zenodo.24833204)
+
+> **Desktop Application (`v1.0.0`):** Download the standalone portable Windows executable (`QuantumMetrologyStudio.zip`, no Python required) from the [**Latest Release**](https://github.com/GenaTab1993/quantum-metrology-open-systems/releases/).
 
 
 ## Numerical Quantum Fisher Information, Open Quantum Systems, Dual Representations, and Mathematical Foundations
@@ -774,6 +776,15 @@ python interactive_architecture_advisor.py
 
 **Developer/Physicist:** Genady Tabachnik  
 **Validation Domain:** Post-Silicon Electro-Optical Integration & Open Quantum Systems Simulation  
+
+---
+
+## Release Notes, Citation & Roadmap
+
+* **Engineering Development Log:** See [`ENGINEERING_DEVLOG.md`](ENGINEERING_DEVLOG.md) for detailed architecture notes, binary packaging decisions, and root-cause troubleshooting resolutions.
+* **Future Roadmap (`v1.1.0`):** Propagate top-level GUI physical parameters (`|dT/dt|`, `V`, `L`) directly into the Live Optical Bench Digital Twin simulation loop.
+* **Academic Citation:** Click **"Cite this repository"** in the right sidebar (configured via [`CITATION.cff`](CITATION.cff)) or cite `DOI: 10.5281/zenodo.24833205`.
+
 
 ## License
 This project is licensed under the MIT License.

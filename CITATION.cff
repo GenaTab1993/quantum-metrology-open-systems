@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software or metrology simulation suite, please cite it using these metadata."
+authors:
+  - family-names: "Tabachnik"
+    given-names: "Genady"
+title: "Quantum Metrology & Optical Control Studio"
+version: 1.0.1
+doi: 10.5281/zenodo.24833205
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/GenaTab1993/quantum-metrology-open-systems"

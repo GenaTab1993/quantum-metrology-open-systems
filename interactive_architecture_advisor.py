@@ -109,11 +109,11 @@ def evaluate_and_plot_system():
             q_act = qfi_ideal * np.exp(-2.0 * (r_rms ** 2))
 
             if max(q_dfs, q_act) <= qfi_sql:
-                regime.itemset((i, j), 0)
+                regime.__setitem__((i, j), 0)
             elif q_dfs >= 0.92 * q_act:
-                regime.itemset((i, j), 2)
+                regime.__setitem__((i, j), 2)
             else:
-                regime.itemset((i, j), 1)
+                regime.__setitem__((i, j), 1)
 
     fig, ax = plt.subplots(figsize=(9.5, 5.8), dpi=130)
     cmap = plt.matplotlib.colors.ListedColormap(["#cfd8dc", "#1976d2", "#2e7d32"])

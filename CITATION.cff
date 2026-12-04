@@ -7,5 +7,5 @@ title: "Quantum Metrology & Optical Control Studio"
 version: 1.0.1
 doi: 10.5281/zenodo.24833205
 date-released: 2026-12-04
-license: MIT
+license: Apache-2.0
 repository-code: "https://github.com/GenaTab1993/quantum-metrology-open-systems"

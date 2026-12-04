@@ -4,7 +4,7 @@ authors:
   - family-names: "Tabachnik"
     given-names: "Genady"
 title: "Quantum Metrology & Optical Control Studio"
-version: 1.0.1
+version: 1.0.2
 doi: 10.5281/zenodo.24833205
 date-released: 2026-12-04
 license: Apache-2.0

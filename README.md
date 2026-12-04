@@ -715,21 +715,41 @@ Based on these inputs, the advisor computes expected QFI across four regimes—*
 
 *Figure 7. Engineering architecture decision map across environmental noise correlation $`\eta`$ and thermal drift rate $`|dT/dt|`$, delineating Classical SQL, Active Hybrid Control, and Passive DFS regimes.*
 
-### Running the Engine & Experimental Modules
+### Running the Engine, Desktop GUI & Experimental Modules
 
-Install all core, quantum, and neural-control dependencies via `requirements.txt`:
+1. **Install dependencies:**
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-Launch the interactive **Command Center (`main.py`)** to run any simulation, benchmark, digital twin, or architecture advisor module from a unified menu:
+2. **Launch the Desktop Graphical Studio (`gui_app.py`):**
+
+Opens an interactive dark-themed desktop interface (`Tkinter` + `Matplotlib`) with input fields for all six physical fiber/drift parameters, live architectural recommendations, embedded phase-diagram plotting, and one-click launchers for every simulation module:
+
+* **Windows (PowerShell / CMD):**
+
+```powershell
+py gui_app.py
+```
+
+* **Linux / macOS (Bash / Zsh):** *(Ensure `python3-tk` is installed on Ubuntu/Debian via `sudo apt-get install python3-tk`)*
+
+```bash
+python3 gui_app.py
+```
+
+![desktop_studio_gui.png](desktop_studio_gui.png)
+
+*Figure 8. Desktop Graphical Studio (`gui_app.py`) showing interactive physical parameter inputs, real-time architectural justification, and embedded 2D phase-regime mapping.*
+
+3. **Launch the Terminal Command Center (`main.py`):**
 
 ```bash
 python main.py
 ```
 
-Alternatively, individual modules can be executed directly:
+4. **Run individual modules directly:**
 
 ```bash
 python thermal_bell_metrology.py
@@ -739,6 +759,7 @@ python virtual_optical_bench_twin.py
 python picture_performance_profiler.py
 python interactive_architecture_advisor.py
 ```
+
 
 ## Additional Documentation
 

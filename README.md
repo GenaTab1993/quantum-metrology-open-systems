@@ -1,5 +1,8 @@
 # Quantum Metrology Engine
 
+> **Desktop Application (`v1.0.0`):** Download the standalone portable Windows executable (`QuantumMetrologyStudio.zip`, no Python required) from the [**Latest Release**](https://github.com/GenaTab1993/quantum-metrology-open-systems/releases/tag/v1.0.0).
+
+
 ## Numerical Quantum Fisher Information, Open Quantum Systems, Dual Representations, and Mathematical Foundations
 
 ---
